@@ -1,0 +1,110 @@
+================================================================================
+PROJECT DETAILS (IN SIMPLE ENGLISH)
+Credit Risk, Loan Default & Churn Analysis
+================================================================================
+
+1. WHAT IS THIS PROJECT ABOUT?
+------------------------------
+Imagine a company that sells products on a "Pay-As-You-Go" (PAYG) loan model:
+customers pay a small upfront deposit (5% to 25%) and then pay a small amount
+every day or month until they own the product.
+
+Two big problems happen in this business:
+  - DEFAULT: The customer stops paying back their loan.
+  - CHURN: The customer goes inactive for too long and drops off.
+
+This project takes 10,000 customer accounts and 53,682 monthly payment records,
+puts them into a SQL database, runs SQL queries to find where defaults and churn
+are happening, and uses Python to predict which customers are likely to default.
+
+
+2. WHAT DOES EACH FILE DO?
+--------------------------
+- generate_data.py
+  Creates realistic fake (synthetic) data for 10,000 customers and their monthly
+  payments, saves them as CSV files, and loads them into a SQLite database
+  (data/credit_risk_payg.db).
+
+- analysis.sql
+  Contains 5 SQL queries that answer key business questions (which region/plan
+  defaults most, how deposit size affects default, whether customers pay on
+  time over 6 months, which field agents have risky portfolios, and which
+  customers need an urgent reminder right now).
+
+- run_analysis.py
+  Runs all 5 SQL queries, trains a simple Machine Learning model (Logistic
+  Regression) using NumPy to predict default risk, saves summary tables to
+  outputs/*.csv, and writes project_report.txt.
+
+- project_report.txt
+  The final summary report with all the actual numbers, model scores, and
+  business recommendations.
+
+
+3. STEP-BY-STEP: WHAT HAPPENS WHEN YOU RUN IT?
+----------------------------------------------
+Step 1: `python generate_data.py`
+  - Creates 10,000 customers across 3 regions (East, West, South) and 3 plans
+    (Starter $0.20/day, Standard $0.45/day, Pro $0.90/day).
+  - Gives each customer a credit score (350-850), deposit % (5%-25%), tenure
+    (1-24 months), and a field agent (AGT-001 to AGT-120).
+  - Simulates realistic behavior: customers with lower deposits, lower credit
+    scores, or higher daily rates are more likely to default.
+  - Creates a monthly payment table (`payments`) tracking whether each customer
+    paid on time in months 1 through 6.
+
+Step 2: `python run_analysis.py`
+  - Opens `data/credit_risk_payg.db` and runs the 5 queries in `analysis.sql`:
+      Query 1: Groups by Region + Plan to see default % and churn %.
+      Query 2: Groups deposits into Low (<10%), Medium (10-18%), High (>=18%)
+               to prove that higher deposits mean much lower defaults.
+      Query 3: Tracks "Cohort Retention" — from Month 1 to Month 6, how much
+               does on-time payment drop?
+      Query 4: Ranks field agents by their customers' default rate (only agents
+               with >=50 customers so small sample sizes don't skew the ranking).
+      Query 5: Builds an "Early-Warning Watchlist" of active risky customers
+               (>=3 missed payments, >=21 days inactive, <60% of loan paid).
+  - Trains a Logistic Regression model in Python (80% training data, 20% test
+    data) using 6 features: deposit %, credit score, daily rate, tenure, and
+    region.
+  - Saves CSV outputs in `outputs/` and writes `project_report.txt`.
+
+
+4. SIMPLE GLOSSARY (FOR INTERVIEWS)
+-----------------------------------
+- Default: A customer fails to repay their loan.
+- Churn: A customer stops using/paying for the service.
+- SQL CTE (`WITH ... AS (...)`): A temporary named table inside a SQL query that
+  makes complex logic (like grouping deposits into Low/Med/High) clean and
+  easy to read.
+- Window Function (`RANK() OVER (ORDER BY ...)`): Ranks rows (like field
+  agents) without collapsing them into one row.
+- Cohort Retention: Grouping customers by when they joined (e.g., 2025-Q1) and
+  watching how their on-time payment rate changes from Month 1 to Month 6.
+- Logistic Regression: A classic classification model that outputs a probability
+  between 0 and 1 (here: probability that a customer will default).
+- Feature Weights: Numbers showing which inputs push default risk UP (+) or
+  DOWN (-). In our run, `credit_score` (-0.671) and `deposit_pct` (-0.254) are
+  the strongest drivers reducing default risk.
+- Accuracy (80.65%): Out of 2,000 test customers, the model guessed right on
+  80.65% of them.
+- ROC-AUC (0.688): Measures how well the model separates defaulters from
+  non-defaulters across all thresholds (0.50 = random coin flip, 1.00 = perfect).
+- Precision vs Recall:
+  - Precision (50.00%): When the model flags someone as "will default", half
+    of them actually do.
+  - Recall (4.13%): Because only ~20% of customers default and we used a strict
+    0.50 cutoff, it only catches the most obvious defaulters. Lowering the cutoff
+    (e.g., to 0.30) would catch more defaulters (higher recall) at the cost of
+    more false alarms.
+
+
+5. HOW TO TALK ABOUT THIS IN AN INTERVIEW
+-----------------------------------------
+"I built an end-to-end credit risk and churn analysis pipeline for a
+Pay-As-You-Go micro-financing portfolio. I stored 10,000 customer accounts and
+53,000+ payment records in SQLite, wrote SQL queries using CTEs and window
+functions to analyze deposit thresholds, cohort retention, and agent-level
+risk, and built a logistic regression model in Python to score default risk and
+flag 1,673 early-warning accounts for proactive outreach."
+================================================================================

@@ -1,0 +1,10 @@
+region,product_tier,total_customers,default_rate_pct,churn_rate_pct,avg_deposit_pct,avg_credit_score
+Region B (West),Pro Plan,570,28.95,24.91,14.88,635.3
+Region B (West),Standard Plan,1345,22.97,18.66,15.24,641.7
+Region B (West),Starter Plan,1116,22.94,20.25,15.07,636.5
+Region A (East),Pro Plan,1040,22.6,18.85,14.97,639.4
+Region C (South),Standard Plan,881,18.16,15.1,15.68,636.6
+Region A (East),Standard Plan,2253,18.02,15.98,14.8,639.6
+Region C (South),Starter Plan,675,17.19,14.96,14.98,636.3
+Region A (East),Starter Plan,1722,17.13,16.03,14.92,638.2
+Region C (South),Pro Plan,398,17.09,17.34,15.04,638.9
